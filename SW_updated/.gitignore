@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+outputs/
+*.pt
+*.npz
+*.zip
+!/data/active/[0-9].zip
+!/data/cryptic/[0-9].zip
+!/active/fold[0-9][0-9]/test.npz
+!/allosteric/fold[0-9][0-9]/test.npz
+!/cryptic/fold[0-9][0-9]/test.npz
