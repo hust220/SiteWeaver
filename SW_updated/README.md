@@ -14,7 +14,7 @@ We compared three sets of inputs on the same folds for each task.
 | Base + Pocket | Base plus the pretrained YuelPocket probability |
 | Base + Pocket + ENM | Base + Pocket plus a task- and fold-specific panel of elastic network model (ENM) features |
 
-The final allosteric arm also receives annotated active-site membership, so its comparison with Base + Pocket reflects both input changes. Across all three tasks, the selected panels use 225 distinct ENM channels. The results table reports micro and macro AUROC and AUPRC for all nine comparisons. [Ablation results](metrics.csv) · [Selected channels](selected_enm_channels.txt) · [Panels by fold](channels.csv)
+The results table reports micro and macro AUROC and AUPRC for all nine comparisons. [Ablation results](metrics.csv) · [Selected channels](selected_enm_channels.txt) · [Panels by fold](channels.csv)
 
 ## Architecture and training
 
