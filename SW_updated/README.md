@@ -55,12 +55,21 @@ Each residue contributes two ordered nodes. Each node carries 29 structural feat
 
 The network appends log(1 + degree) and embeds nodes and five-dimensional edges with separate two-layer SiLU networks. Eight message-passing blocks update edges from gated endpoint projections, then aggregate gated messages at both endpoints by degree-normalized summation. Each update uses pre-LayerNorm, a residual connection and 10% dropout. The final node representation passes through normalization and a linear map. A LayerNorm, linear, SiLU and scalar linear head scores each node. The mean of each residue's two node logits is its score. See [model.py](sitegnn/model.py).
 
-## Data and labels
+## Dataset and 10-fold cross-validation
 
-- Active and allosteric tasks share 1,160 structures and [homology groups](allobench_groups.csv). The [cryptic dataset](cryptic_groups.csv) contains 1,107 structures.
-- Each task directory has ten fold directories. Each holds a state dictionary, training history and test.npz. The archive contains residue keys, labels, ENM availability and raw logits. Each protein appears in exactly one test fold. Training reads labels from the other folds and uses no saved predictions as inputs.
-- The data directory stores one ZIP per source fold with one NumPy archive per protein. Active and allosteric models share the active graphs. Each features.json lists the union of ENM channels for that source. [channels.csv](channels.csv) specifies the projection order per model. [folds.csv](folds.csv) records test and validation folds, selected epochs, weight paths and hashes.
-- Graphs use the SiteWeaver structural encoding and pretrained YuelPocket probability features (eight layers, epoch 23). The model follows the SiteWeaver residue-scoring design. The package does not require an installed SiteWeaver checkout.
+This directory includes the prepared inputs and residue labels for all ten folds of each task. You can train any fold directly from the checkout.
+
+| Task | Structures | Protein-to-fold assignments | Graph and ENM archives | Labels and held-out predictions |
+|---|---:|---|---|---|
+| Active | 1,160 | [AlloBench groups](allobench_groups.csv) | [Active graphs](data/active/) | [Active folds](active/) |
+| Allosteric | Same 1,160 | [AlloBench groups](allobench_groups.csv) | [Shared active graphs](data/active/) | [Allosteric folds](allosteric/) |
+| Cryptic | 1,107 | [Cryptic groups](cryptic_groups.csv) | [Cryptic graphs](data/cryptic/) | [Cryptic folds](cryptic/) |
+
+**To identify the training proteins for a run**, find its task and test fold in [folds.csv](folds.csv), then read the `validation_fold` column. In the corresponding group CSV, proteins assigned to the other eight folds form the training set. Each homology group stays in one fold, and each protein serves as a test protein once per task. For example, active fold 0 tests on fold 0, validates on fold 2 and trains on folds 1 and 3–9.
+
+The 20 graph ZIPs are numbered `0.zip` through `9.zip` in each data directory. Each ZIP contains one NPZ per protein with the graph and numeric ENM features. The adjacent `features.json` gives the ENM column names. The graphs use the SiteWeaver structural encoding and pretrained YuelPocket probabilities (eight layers, epoch 23).
+
+Each task has ten directories named `fold00` through `fold09`. Each contains a training history and a `test.npz` with residue keys, labels and held-out logits. The trainer uses the labels for proteins assigned to its training and validation folds. The pretrained checkpoint files are supplied separately in `final.zip`.
 
 ### Prepared input contract
 
